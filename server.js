@@ -263,7 +263,11 @@ async function constructServer(moduleDefs) {
   /**
    * Cache
    */
-  app.use(cache('2 minutes', (_, res) => res.statusCode === 200))
+    app.use(
+    cache('2 minutes', (_, res) => res.statusCode === 200, {
+      appendKey: (req) => JSON.stringify(req.body || {}),
+    }),
+  )
 
   /**
    * Special Routers
@@ -353,8 +357,8 @@ async function constructServer(moduleDefs) {
             const {
               matchID,
             } = require('@neteasecloudmusicapienhanced/unblockmusic-utils')
-            logger.info('Starting unblock(uses general unblock):', req.query.id)
-            const result = await matchID(req.query.id)
+            logger.info('Starting unblock(uses general unblock):', query.id)
+            const result = await matchID(query.id)
             song.url = result.data.url
             song.freeTrialInfo = null
             logger.info('Unblock success! url:', song.url)
